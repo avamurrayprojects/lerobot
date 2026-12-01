@@ -5,6 +5,3 @@ for cam in /dev/cam_gripper /dev/cam_scene; do
 done
 v4l2-ctl -d /dev/cam_gripper -c focus_absolute=194 -c exposure_time_absolute=330 -c white_balance_temperature=3820
 v4l2-ctl -d /dev/cam_scene -c focus_absolute=40 -c exposure_time_absolute=312 -c white_balance_temperature=3125
-v4l2-ctl -d /dev/cam_gripper -c brightness=37
-v4l2-ctl -d /dev/cam_scene -c gain=221
-v4l2-ctl -d /dev/cam_scene -c brightness=96
