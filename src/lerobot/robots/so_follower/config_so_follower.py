@@ -43,6 +43,7 @@ class SOFollowerConfig:
     
     fsr_port: str | None = None
     fsr_baudrate: int = 115200
+    record_motor_current: bool = False
 
     # Position-mode PID gains written to Feetech STS3215 motors at connect time.
     position_p_coefficient: int = 16

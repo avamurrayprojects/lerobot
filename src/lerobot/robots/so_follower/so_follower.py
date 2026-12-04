@@ -100,7 +100,12 @@ class SOFollower(Robot):
     @cached_property
     def observation_features(self) -> dict[str, type | tuple]:
         fsr_ft = {"fsr_small": float, "fsr_large": float} if self.fsr else {}
-        return {**self._motors_ft, **self._cameras_ft, **fsr_ft}
+        current_ft = {}
+        if self.config.record_motor_current:
+            for motor in self.bus.motors:
+                current_ft[f"{motor}.current"] = float
+                current_ft[f"{motor}.load"] = float
+        return {**self._motors_ft, **self._cameras_ft, **fsr_ft, **current_ft}
         
     @cached_property
     def action_features(self) -> dict[str, type]:
@@ -173,6 +178,12 @@ class SOFollower(Robot):
         obs_dict = {f"{motor}.pos": val for motor, val in obs_dict.items()}
         dt_ms = (time.perf_counter() - start) * 1e3
         logger.debug(f"{self} read state: {dt_ms:.1f}ms")
+        
+        if self.config.record_motor_current:
+            current = self.bus.sync_read("Present_Current", num_retry=self.config.num_read_retries)
+            load = self.bus.sync_read("Present_Load", num_retry=self.config.num_read_retries)
+            obs_dict.update({f"{m}.current": float(v) for m, v in current.items()})
+            obs_dict.update({f"{m}.load": float(v) for m, v in load.items()})
 
         # Capture images from cameras
         for cam_key, cam in self.cameras.items():
